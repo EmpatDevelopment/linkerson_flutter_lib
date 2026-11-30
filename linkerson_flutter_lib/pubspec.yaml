@@ -2,7 +2,7 @@ name: linkerson_flutter_lib
 description: >-
   Flutter SDK for Linkerson, a privacy-first deferred deep linking service.
   Resolves the deep link that led to an app install and handles link payloads.
-version: 0.1.0
+version: 0.1.1
 homepage: https://linkerson.io
 repository: https://github.com/EmpatDevelopment/linkerson_flutter_lib/tree/main/linkerson_flutter_lib
 issue_tracker: https://github.com/EmpatDevelopment/linkerson_flutter_lib/issues
@@ -21,14 +21,14 @@ dependencies:
   flutter:
     sdk: flutter
   dio: ^5.8.0+1
-  device_info_plus: ^12.1.0
-  flutter_timezone: ^4.1.0
-  play_install_referrer: ^0.5.0
+  device_info_plus: '>=12.1.0 <14.0.0'
+  flutter_timezone: '>=4.1.0 <6.0.0'
+  play_install_referrer: '>=0.5.0 <0.7.0'
   shared_preferences: ^2.3.2
   intl: ^0.20.2
-  equatable: ^2.0.7
+  equatable: '>=2.0.7 <4.0.0'
   uuid: ^4.5.3
-  flutter_secure_storage: ^10.0.0
+  flutter_secure_storage: '>=10.0.0 <12.0.0'
 
 dev_dependencies:
   flutter_test:

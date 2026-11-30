@@ -100,7 +100,10 @@ class Linkerson {
     required Map<String, dynamic> payload,
     LinkMetadata? metadata,
   }) {
-    final request = GenerateDeeplinkRequest(payloadJson: payload, metadata: metadata);
+    final request = GenerateDeeplinkRequest(
+      payloadJson: payload,
+      metadata: metadata,
+    );
     return _deepLinkMatcher.generateDeeplink(request.toJsonString());
   }
 

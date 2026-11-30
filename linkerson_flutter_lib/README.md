@@ -31,7 +31,7 @@ you'll need it for step 3.
 
 ```yaml
 dependencies:
-  linkerson_flutter_lib: ^0.1.0
+  linkerson_flutter_lib: ^0.1.1
 ```
 
 ```bash
