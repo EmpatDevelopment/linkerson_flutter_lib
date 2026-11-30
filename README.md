@@ -8,7 +8,7 @@ The package lives in [`linkerson_flutter_lib/`](linkerson_flutter_lib). Start wi
 
 ```yaml
 dependencies:
-  linkerson_flutter_lib: ^0.1.1
+  linkerson_flutter_lib: ^0.1.2
 ```
 
 Maintained by [Empat](https://empat.tech). Licensed under MIT.

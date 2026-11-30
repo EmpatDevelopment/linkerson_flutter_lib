@@ -1,3 +1,9 @@
+## 0.1.2
+
+- Declared supported platforms (Android, iOS) in `pubspec.yaml`. pub.dev
+  listed the package as Android-only because platform detection followed
+  `device_info_plus` into its Windows implementation.
+
 ## 0.1.1
 
 - Fixed: the time zone fallback never ran because the platform call was

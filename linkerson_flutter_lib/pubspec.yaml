@@ -2,7 +2,7 @@ name: linkerson_flutter_lib
 description: >-
   Flutter SDK for Linkerson, a privacy-first deferred deep linking service.
   Resolves the deep link that led to an app install and handles link payloads.
-version: 0.1.1
+version: 0.1.2
 homepage: https://linkerson.io
 repository: https://github.com/EmpatDevelopment/linkerson_flutter_lib/tree/main/linkerson_flutter_lib
 issue_tracker: https://github.com/EmpatDevelopment/linkerson_flutter_lib/issues
@@ -12,6 +12,12 @@ topics:
   - attribution
   - universal-links
   - app-links
+
+# Declared explicitly: automatic detection follows device_info_plus into its
+# Windows-only implementation and wrongly drops iOS.
+platforms:
+  android:
+  ios:
 
 environment:
   sdk: ^3.9.0
