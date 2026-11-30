@@ -1,0 +1,44 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - '**/*.g.dart'
+    - 'lib/core/env/env.dart'
+    - 'lib/core/localization/app_generated_locale/**'
+
+rules:
+  - avoid_build_context_extensions: false
+  - avoid_flutter_imports: true
+  - avoid_public_bloc_methods: true
+  - prefer_build_context_extensions: true
+  - prefer_file_naming_conventions: true
+  - prefer_void_public_cubit_methods: true
+
+linter:
+  rules:
+    - prefer_const_constructors
+    - prefer_const_literals_to_create_immutables
+    - prefer_const_declarations
+    - prefer_const_constructors_in_immutables
+    - prefer_single_quotes
+    - prefer_final_locals
+    - prefer_final_in_for_each
+    - prefer_final_fields
+    - always_declare_return_types
+    - always_put_required_named_parameters_first
+    - always_use_package_imports
+    - avoid_void_async
+    - unawaited_futures
+    - avoid_private_typedef_functions
+    - cancel_subscriptions
+    - await_only_futures
+    - unnecessary_await_in_return
+    - use_colored_box
+    - use_decorated_box
+    - use_named_constants
+    - use_rethrow_when_possible
+
+formatter:
+  trailing_commas: preserve
+  page_width: 85
+

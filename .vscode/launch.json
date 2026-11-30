@@ -1,0 +1,28 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "linkerson_flutter_lib",
+            "cwd": "linkerson_flutter_lib",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "linkerson_flutter_lib (profile mode)",
+            "cwd": "linkerson_flutter_lib",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "linkerson_flutter_lib (release mode)",
+            "cwd": "linkerson_flutter_lib",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        }
+    ]
+}
