@@ -10,6 +10,20 @@ abstract class ReferrerCodeProvider {
   Future<String?> getReferrerCode();
 }
 
+/// Reads the Google Play install referrer for the direct (exact) match.
+///
+/// Linkerson puts one of two values into the Play Store `referrer`:
+/// - the bare link id, e.g. `EK3IDE`;
+/// - `link_id=EK3IDE&utm_source=…` when the clicked link has UTM parameters.
+///
+/// Play may return either form URL-encoded. The backend parses all of them, so
+/// a Linkerson referrer is returned unchanged: decoding it here would corrupt
+/// UTM values that contain an encoded `&` or `=`.
+///
+/// Any other referrer returns `null`. An organic install reports
+/// `utm_source=google-play&utm_medium=organic`, and ad networks add their own
+/// values. The backend answers a referrer it cannot resolve with "no match"
+/// and does not fall back to the fingerprint, so such a value must not be sent.
 class AndroidReferrer implements ReferrerCodeProvider {
   const AndroidReferrer({
     InstallReferrerFetcher? referrerFetcher,
@@ -17,12 +31,11 @@ class AndroidReferrer implements ReferrerCodeProvider {
   }) : _referrerFetcher = referrerFetcher ?? _defaultReferrerFetcher,
        _isAndroidChecker = isAndroidChecker ?? _defaultIsAndroidChecker;
 
-  static const List<String> _referrerCodeKeys = <String>[
-    'referrer_code',
-    'referrerCode',
-    'code',
-    'ref',
-  ];
+  static const String _linkIdParam = 'link_id';
+  static const String _encodedEquals = '%3D';
+
+  /// Link ids allowed by the backend: letters, digits, `_` and `-`.
+  static final RegExp _linkIdPattern = RegExp(r'^[A-Za-z0-9_-]{1,255}$');
 
   final InstallReferrerFetcher _referrerFetcher;
   final IsAndroidChecker _isAndroidChecker;
@@ -47,22 +60,7 @@ class AndroidReferrer implements ReferrerCodeProvider {
         return null;
       }
 
-      final decodedValue = _decodeQueryComponent(rawValue);
-
-      final fromDirectQuery = _extractCodeFromQuery(decodedValue);
-      if (fromDirectQuery != null) {
-        return fromDirectQuery;
-      }
-
-      final parsedUri = Uri.tryParse(decodedValue);
-      if (parsedUri != null) {
-        final fromUriQuery = _extractCodeFromMap(parsedUri.queryParameters);
-        if (fromUriQuery != null) {
-          return fromUriQuery;
-        }
-      }
-
-      return null;
+      return _isLinkersonReferrer(rawValue) ? rawValue : null;
     } catch (error, stackTrace) {
       developer.log(
         'Failed to fetch Android install referrer: $error',
@@ -75,33 +73,41 @@ class AndroidReferrer implements ReferrerCodeProvider {
     }
   }
 
+  /// Mirrors how the backend reads the referrer: an encoded value is decoded
+  /// once, a value without `=` is a bare link id, anything else is a query
+  /// string that must carry a non-empty `link_id`.
+  static bool _isLinkersonReferrer(String referrer) {
+    var value = referrer;
+
+    if (!value.contains('=') && value.contains(_encodedEquals)) {
+      value = _decodeQueryComponent(value);
+    }
+
+    if (!value.contains('=')) {
+      return _linkIdPattern.hasMatch(value);
+    }
+
+    final linkId = _queryParameters(value)[_linkIdParam]?.trim();
+    return linkId != null && _linkIdPattern.hasMatch(linkId);
+  }
+
   static String _decodeQueryComponent(String value) {
     try {
       return Uri.decodeQueryComponent(value);
-    } catch (error, stackTrace) {
-      developer.log(
-        'Failed to decode install referrer: $error',
-        error: error,
-        stackTrace: stackTrace,
-        name: 'linkerson_flutter_lib',
-      );
+    } on ArgumentError {
+      return value;
+    } on FormatException {
       return value;
     }
   }
 
-  static String? _extractCodeFromQuery(String query) {
-    final queryParameters = Uri(query: query).queryParameters;
-    return _extractCodeFromMap(queryParameters);
-  }
-
-  static String? _extractCodeFromMap(Map<String, String> values) {
-    for (final key in _referrerCodeKeys) {
-      final value = values[key]?.trim();
-      if (value != null && value.isNotEmpty) {
-        return value;
-      }
+  static Map<String, String> _queryParameters(String query) {
+    try {
+      return Uri.splitQueryString(query);
+    } on ArgumentError {
+      return const {};
+    } on FormatException {
+      return const {};
     }
-
-    return null;
   }
 }

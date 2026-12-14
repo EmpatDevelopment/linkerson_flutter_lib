@@ -1,3 +1,21 @@
+## 0.2.0
+
+- `MatchResponse` has two new fields: `linkId`, the short id of the matched
+  link, and `url`, the link URL with the `utm_*` parameters of the click.
+  `utmParameters` returns those parameters as a map. Both fields are `null`
+  when the backend does not send them.
+- Fixed: the first-launch match rebuilt the backend response and dropped
+  everything but `payload`, including `confidence`. It is now returned as is.
+- On later launches `match` fills `linkId`, and `url` when the id came from
+  the URL you passed.
+- Fixed: the Google Play install referrer was never sent. The SDK looked for
+  keys the backend does not use (`referrer_code`, `code`, `ref`), so every
+  Android install fell back to the fingerprint match. A Linkerson referrer
+  (a bare link id, or `link_id=…&utm_*=…`, URL-encoded or not) is now sent
+  unchanged, which gives an exact match with `confidence` 1.0. Other
+  referrers, such as an organic Play install, are not sent, so those
+  installs keep using the fingerprint match.
+
 ## 0.1.2
 
 - Declared supported platforms (Android, iOS) in `pubspec.yaml`. pub.dev

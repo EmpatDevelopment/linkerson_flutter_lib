@@ -15,6 +15,7 @@ you get a `Map<String, dynamic>` and route the user in your app.
 
 - First-launch matching: device fingerprint plus the Google Play install referrer on Android.
 - Link matching for links opened while the app is installed (`link_id` is extracted from the URL).
+- UTM attribution: the link id and the clicked URL with its `utm_*` parameters on both paths.
 - Link generation from the app, with Open Graph metadata for previews.
 - Typed results: every call returns either a `LinkersonFailure` or a value, no exceptions.
 
@@ -31,7 +32,7 @@ you'll need it for step 3.
 
 ```yaml
 dependencies:
-  linkerson_flutter_lib: ^0.1.2
+  linkerson_flutter_lib: ^0.2.0
 ```
 
 ```bash
@@ -119,6 +120,31 @@ Supported URL formats: `https://<domain>/l/d8n6Ba`, `myapp://open/d8n6Ba`,
 `myapp://open?link_id=d8n6Ba`. If you already have the bare id, pass it as
 `deepLinkIdentifier` instead of `url`.
 
+### 6. Read the link id and UTM parameters
+
+Besides `payload`, a match tells you which link opened the app and how it was
+shared:
+
+- `linkId`: the short id of the link, e.g. `EK3IDE`;
+- `url`: the link URL with the `utm_*` parameters of the click, e.g.
+  `https://<domain>/l/EK3IDE?utm_source=creator`;
+- `utmParameters`: those parameters as a map, e.g. `{'utm_source': 'creator'}`.
+
+```dart
+(response) {
+  final utm = response.utmParameters;
+  if (utm.isNotEmpty) {
+    // analytics.logEvent('deep_link_open', {'link_id': response.linkId, ...utm});
+  }
+}
+```
+
+This works the same way after an install (deferred) and when the app is
+already installed. On the deferred path the backend restores the parameters of
+the click; on later launches they come from the URL you pass to `match`, so
+pass the full incoming URL rather than only the id. Links opened through
+`deepLinkIdentifier` have no `url`.
+
 ## Generating links in the app
 
 For share buttons and invites:
@@ -145,7 +171,8 @@ server and is returned to any install of your app that opens the link.
 ## Lower-level calls
 
 - `matchFingerprint()` runs only the first-launch fingerprint match, without the
-  first-launch bookkeeping. `MatchResponse.confidence` is in the range 0.0–1.0.
+  first-launch bookkeeping. `MatchResponse.confidence` is in the range 0.0–1.0
+  (1.0 for an exact match through the Google Play install referrer).
 - `getDeepLink(deepLinkIdentifier: ...)` fetches a link's payload by id.
 
 ## Configuration
