@@ -112,11 +112,15 @@ class Linkerson {
   /// - First launch: sends a device fingerprint to the backend. First launch is
   ///   always marked as completed regardless of the result, so subsequent
   ///   launches use deep link matching instead of fingerprint.
-  ///   * If the backend returns a payload — it is returned to the caller.
+  ///   * If the backend finds the link — its response is returned as is:
+  ///     payload, confidence, link id and the link URL with the `utm_*`
+  ///     parameters of the click.
   ///   * If the backend returns an error — the failure is propagated.
   ///
   /// - Subsequent launches: resolves the payload via a deep link identifier.
   ///   [url] takes precedence over [deepLinkIdentifier] when both are provided.
+  ///   The response carries the resolved link id, and [url] when the id was
+  ///   taken from it.
   ///   Returns [MatchResponse.empty] when no deep link source is available.
   ///
   /// [url] — a URL containing the deep link identifier, either as a query
@@ -150,20 +154,18 @@ class Linkerson {
 
     await _localDatasource.markFirstLaunchCompleted();
 
-    if (result.isLeft()) {
-      return Left(result.leftOrNull!);
-    }
-
-    return Right(MatchResponse(payload: result.rightOrNull!.payload));
+    // Returned as is: rebuilding it would drop confidence, linkId and url.
+    return result;
   }
 
   FutureFailable<MatchResponse> _handleDeepLinkMatch({
     String? url,
     String? deepLinkIdentifier,
   }) async {
-    final resolvedDeepLinkIdentifier =
-        (url != null ? LinkExtractor.extractDeepLinkIdentifier(url) : null) ??
-        deepLinkIdentifier;
+    final identifierFromUrl = url != null
+        ? LinkExtractor.extractDeepLinkIdentifier(url)
+        : null;
+    final resolvedDeepLinkIdentifier = identifierFromUrl ?? deepLinkIdentifier;
 
     if (resolvedDeepLinkIdentifier == null) {
       return Right(MatchResponse.empty());
@@ -175,7 +177,14 @@ class Linkerson {
 
     return deeplinkResult.fold(
       Left.new,
-      (deeplinkPayload) => Right(MatchResponse(payload: deeplinkPayload.payload)),
+      (deeplinkPayload) => Right(
+        MatchResponse(
+          payload: deeplinkPayload.payload,
+          linkId: resolvedDeepLinkIdentifier,
+          // The URL belongs to the link only when the id came from it.
+          url: identifierFromUrl != null ? url : null,
+        ),
+      ),
     );
   }
 }

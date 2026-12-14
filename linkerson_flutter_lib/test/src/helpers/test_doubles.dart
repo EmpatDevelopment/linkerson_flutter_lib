@@ -14,10 +14,15 @@ class FakeRemoteDatasource implements LinksRemoteDatasource {
   FakeRemoteDatasource({
     this.fingerprintError,
     this.deepLinkError,
+    this.fingerprintResponse = const MatchResponse(
+      payload: {'payload': 'fingerprint-payload'},
+      confidence: 1.0,
+    ),
   });
 
   final Object? fingerprintError;
   final Object? deepLinkError;
+  final MatchResponse fingerprintResponse;
 
   int submitFingerprintCalls = 0;
   int getDeeplinkCalls = 0;
@@ -38,10 +43,7 @@ class FakeRemoteDatasource implements LinksRemoteDatasource {
       throw fingerprintError!;
     }
 
-    return const MatchResponse(
-      payload: {'payload': 'fingerprint-payload'},
-      confidence: 1.0,
-    );
+    return fingerprintResponse;
   }
 
   @override
